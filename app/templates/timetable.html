@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Timetable · GymBook{% endblock %}
+{% block body %}
+<h1>Timetable</h1>
+<p class="sub">{{ day }}</p>
+
+<div class="tabs">
+  {% for i in range(0, 7) %}
+    <a href="/timetable?day={{ i }}&card_id={{ sel }}"
+       class="{{ 'on' if i == offset }}">{{ i }}d</a>
+  {% endfor %}
+</div>
+
+{% if role == 'member' %}
+<div class="row" style="margin-bottom:16px">
+  <label class="small">Booking as</label>
+  {% if cards %}
+    <strong>{{ cards[0].full_name }}</strong>
+    <span class="small">(#{{ '%04d'|format(cards[0].member_id) }}) · {{ cards[0].plan_name }}
+      · ends {{ cards[0].end_date }}</span>
+  {% else %}
+    <span class="tag bad">no active membership card</span>
+  {% endif %}
+</div>
+{% elif role == 'desk' %}
+<form method="get" action="/timetable" class="row" style="margin-bottom:16px">
+  <input type="hidden" name="day" value="{{ offset }}">
+  <label class="small">Booking as</label>
+  <input type="text" id="cardFilter" placeholder="Filter by name or member ID…" size="24">
+  <select name="card_id" id="cardSel" onchange="this.form.submit()">
+    {% for c in cards %}
+      <option value="{{ c.card_id }}" {{ 'selected' if c.card_id == sel }}>
+        {{ c.full_name }} (#{{ '%04d'|format(c.member_id) }}) · {{ c.plan_name }} · ends {{ c.end_date }}
+      </option>
+    {% endfor %}
+  </select>
+  <span class="small">{{ cards|length }} active cards</span>
+</form>
+{% endif %}
+
+<div class="panel">
+  <table>
+    <thead>
+      <tr><th>Time</th><th>Class</th><th>Coach</th><th>Room</th>
+          <th>Seats</th><th>Waitlist</th><th style="width:180px"></th></tr>
+    </thead>
+    <tbody>
+    {% for s in sessions %}
+      <tr>
+        <td>{{ s.start_time }}–{{ s.end_time }}</td>
+        <td><strong>{{ s.type_name }}</strong>
+            <div class="small">{{ s.credit_cost }} credit(s)</div></td>
+        <td><a href="/coach/{{ s.coach_id }}">{{ s.coach }}</a></td>
+        <td>{{ s.room_name }}</td>
+        <td>
+          <span class="bar {{ 'full' if s.seats_left == 0 }}"><i style="width:{{ (100 * s.booked / s.capacity)|round(0) }}%"></i></span>
+          {{ s.booked }}/{{ s.capacity }}
+        </td>
+        <td>{% if s.waiting %}<span class="tag warn">{{ s.waiting }} waiting</span>
+            {% else %}<span class="small">—</span>{% endif %}</td>
+        <td>
+          {% if role not in ('member', 'desk') %}
+            <span class="small">—</span>
+          {% elif s.seats_left > 0 %}
+            <form method="post" action="/book" style="display:inline">
+              <input type="hidden" name="session_id" value="{{ s.session_id }}">
+              <input type="hidden" name="card_id" value="{{ sel }}">
+              <input type="hidden" name="offset" value="{{ offset }}">
+              <button class="btn primary small" type="submit">Book</button>
+            </form>
+          {% else %}
+            <form method="post" action="/waitlist" style="display:inline">
+              <input type="hidden" name="session_id" value="{{ s.session_id }}">
+              <input type="hidden" name="card_id" value="{{ sel }}">
+              <input type="hidden" name="offset" value="{{ offset }}">
+              <button class="btn small" type="submit">Join waitlist</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="empty">No sessions on this day.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<script>
+  const f = document.getElementById('cardFilter');
+  const s = document.getElementById('cardSel');
+  if (f && s) {
+    f.addEventListener('input', () => {
+      const q = f.value.trim().toLowerCase();
+      for (const o of s.options) o.hidden = q.length > 0 && !o.text.toLowerCase().includes(q);
+    });
+  }
+</script>
+{% endblock %}

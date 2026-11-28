@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}{{ m.full_name }} · GymBook{% endblock %}
+{% block body %}
+<h1>{{ m.full_name }}</h1>
+<p class="sub">{{ m.email }} · joined {{ m.join_date }} · status {{ m.status }}</p>
+
+<h2>Membership cards</h2>
+<div class="panel">
+  <table>
+    <thead><tr><th>Card</th><th>Plan</th><th>Valid from</th><th>Valid to</th>
+               <th>Credits left</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for c in cards %}
+      <tr>
+        <td class="small">#{{ c.card_id }}</td>
+        <td>{{ c.plan_name }}</td>
+        <td>{{ c.start_date }}</td>
+        <td>{{ c.end_date }}</td>
+        <td>{% if c.class_credits == 0 %}<span class="tag mute">unlimited</span>
+            {% else %}{{ c.credits_remaining }} / {{ c.class_credits }}{% endif %}</td>
+        <td>
+          {% if c.status == 'active' %}<span class="tag ok">active</span>
+          {% elif c.status == 'expired' %}<span class="tag mute">expired</span>
+          {% else %}<span class="tag warn">{{ c.status }}</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>Upcoming bookings</h2>
+<div class="panel">
+  <table>
+    <thead><tr><th>Session</th><th>Class</th><th>Coach</th><th>Booked at</th>
+               <th>Status</th><th>Penalty</th><th></th></tr></thead>
+    <tbody>
+    {% for b in upcoming %}
+      <tr>
+        <td><strong>{{ b.session_date }}</strong> {{ b.start_time }}</td>
+        <td>{{ b.type_name }}</td>
+        <td>{{ b.coach }}</td>
+        <td class="small">{{ b.booked_at }}</td>
+        <td>
+          {% if b.status == 'booked' %}<span class="tag ok">booked</span>
+          {% elif b.status == 'attended' %}<span class="tag ok">attended</span>
+          {% elif b.status == 'cancelled' %}<span class="tag mute">cancelled</span>
+          {% else %}<span class="tag bad">no-show</span>{% endif %}
+        </td>
+        <td>{% if b.penalty_fee %}HK${{ '%.0f'|format(b.penalty_fee) }}{% else %}—{% endif %}</td>
+        <td>
+          {% if b.status == 'booked' and role in ('member', 'desk') %}
+          <form method="post" action="/cancel">
+            <input type="hidden" name="booking_id" value="{{ b.booking_id }}">
+            <input type="hidden" name="back" value="/me">
+            <button class="btn small" type="submit">Cancel</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="empty">No upcoming bookings — pick a class from the timetable.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>Past bookings</h2>
+<div class="panel">
+  <table>
+    <thead><tr><th>Session</th><th>Class</th><th>Coach</th><th>Booked at</th>
+               <th>Status</th><th>Penalty</th></tr></thead>
+    <tbody>
+    {% for b in past %}
+      <tr>
+        <td>{{ b.session_date }} {{ b.start_time }}</td>
+        <td>{{ b.type_name }}</td>
+        <td>{{ b.coach }}</td>
+        <td class="small">{{ b.booked_at }}</td>
+        <td>
+          {% if b.status == 'attended' %}<span class="tag ok">attended</span>
+          {% elif b.status == 'cancelled' %}<span class="tag mute">cancelled</span>
+          {% elif b.status == 'booked' %}<span class="tag warn">booked</span>
+          {% else %}<span class="tag bad">no-show</span>{% endif %}
+        </td>
+        <td>{% if b.penalty_fee %}HK${{ '%.0f'|format(b.penalty_fee) }}{% else %}—{% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="empty">No past bookings.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

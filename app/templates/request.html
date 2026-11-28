@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Request a class · GymBook{% endblock %}
+{% block body %}
+<h1>Request a class</h1>
+<p class="sub">A new class stays <b>pending</b> until a manager approves it — only then does it
+appear on the member timetable.</p>
+
+<div class="panel" style="margin-bottom:18px">
+  <div class="hd"><h3>New request</h3></div>
+  <form method="post" action="/request" class="reqform">
+    <label class="small">Class</label>
+    <select name="type_id" required>
+      {% for t in types %}
+        <option value="{{ t.type_id }}">{{ t.type_name }} · {{ t.credit_cost }} credit(s)
+          · default {{ t.default_capacity }}</option>
+      {% endfor %}
+    </select>
+
+    <label class="small">Room</label>
+    <select name="room_id" required>
+      {% for r in rooms %}
+        <option value="{{ r.room_id }}">{{ r.room_name }} · capacity {{ r.capacity }}</option>
+      {% endfor %}
+    </select>
+
+    <label class="small">Date</label>
+    <input type="date" name="session_date" required value="{{ today }}">
+
+    <label class="small">From / to</label>
+    <div class="row">
+      <input type="time" name="start_time" required value="18:00">
+      <input type="time" name="end_time" required value="19:00">
+    </div>
+
+    <label class="small">Capacity</label>
+    <input type="number" name="capacity" min="1" max="60" value="12" required>
+
+    <button class="btn primary" type="submit" style="margin-top:12px">Submit for approval</button>
+  </form>
+  <p class="small" style="padding:0 18px 14px">The database rejects a request that double-books
+    the coach or the room, or that exceeds the room's physical capacity.</p>
+</div>
+
+<h2>My requests</h2>
+<div class="panel">
+  <table>
+    <thead><tr><th>Date</th><th>Time</th><th>Class</th><th>Room</th><th>Seats</th>
+               <th>Status</th><th>Note</th></tr></thead>
+    <tbody>
+    {% for r in mine %}
+      <tr>
+        <td>{{ r.session_date }}</td>
+        <td>{{ r.start_time }}–{{ r.end_time }}</td>
+        <td>{{ r.type_name }}</td>
+        <td>{{ r.room_name }}</td>
+        <td>{{ r.capacity }}</td>
+        <td>
+          {% if r.status == 'pending' %}<span class="tag warn">pending</span>
+          {% elif r.status == 'scheduled' %}<span class="tag ok">approved</span>
+          {% else %}<span class="tag mute">rejected</span>{% endif %}
+        </td>
+        <td class="small">{{ r.review_note or '—' }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="empty">No requests yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

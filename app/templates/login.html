@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Sign in · GymBook{% endblock %}
+{% block body %}
+<div class="loginwrap">
+  <div class="panel loginbox">
+    <div class="hd"><h3>Sign in to GymBook</h3><span class="small">DSC5003 · Track 1</span></div>
+    <form method="post" action="/login">
+      <div class="loginform">
+        <label class="small">Username</label>
+        <input type="text" name="username" autofocus required
+               placeholder="member / desk / coach / manager">
+        <label class="small">Password</label>
+        <input type="password" name="password" required>
+        <button class="btn primary" type="submit">Sign in</button>
+      </div>
+    </form>
+    <div class="loginhelp">
+      <div class="small">Demo accounts — password is the same for all four:</div>
+      <table>
+        <thead><tr><th>Username</th><th>Role</th></tr></thead>
+        <tbody>
+        {% for u, name, role in accounts %}
+          <tr><td><code>{{ u }}</code></td><td>{{ name }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <div class="small">Password: <code>{{ password }}</code></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# generated artefacts — rebuild with db/generate_data.py
+gymbook.db
+gymbook.db-wal
+gymbook.db-shm
+
+# report is submitted separately, not versioned
+report/
+
+# stray editor / R history
+.Rhistory
+.Rapp.history
+
+# pristine snapshot used by the reset button
+db/seed.db

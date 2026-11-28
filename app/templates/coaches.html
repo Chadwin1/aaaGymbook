@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Coaches · GymBook{% endblock %}
+{% block body %}
+<h1>Coaches</h1>
+<p class="sub">Certified class types come from the coach_qualification junction table</p>
+<div class="panel">
+  <table>
+    <thead><tr><th>#</th><th>Name</th><th>Certified for</th><th>Hired</th>
+               <th>Upcoming sessions</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="small">{{ r.coach_id }}</td>
+        <td><a href="/coach/{{ r.coach_id }}">{{ r.full_name }}</a></td>
+        <td class="small">{{ r.types }}</td>
+        <td class="small">{{ r.hire_date }}</td>
+        <td>{{ r.upcoming }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

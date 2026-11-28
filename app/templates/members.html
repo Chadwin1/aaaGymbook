@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Members · GymBook{% endblock %}
+{% block body %}
+<h1>Members</h1>
+<p class="sub">Search by name or e-mail · showing at most 100 rows</p>
+
+<form method="get" class="row" style="margin-bottom:16px">
+  <input type="text" name="q" value="{{ q }}" placeholder="e.g. Wei Zhang or member0042" size="34">
+  <button class="btn" type="submit">Search</button>
+  {% if q %}<a class="btn small" href="/members">Clear</a>{% endif %}
+</form>
+
+<div class="panel">
+  <table>
+    <thead><tr><th>#</th><th>Name</th><th>E-mail</th><th>Joined</th>
+               <th>Cards</th><th>Open bookings</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="small">{{ r.member_id }}</td>
+        <td><a href="/members/{{ r.member_id }}">{{ r.full_name }}</a></td>
+        <td class="small">{{ r.email }}</td>
+        <td class="small">{{ r.join_date }}</td>
+        <td>{{ r.cards }}</td>
+        <td>{{ r.open_bookings }}</td>
+        <td>
+          {% if r.status == 'active' %}<span class="tag ok">active</span>
+          {% elif r.status == 'frozen' %}<span class="tag warn">frozen</span>
+          {% else %}<span class="tag mute">{{ r.status }}</span>{% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="empty">No members matched.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

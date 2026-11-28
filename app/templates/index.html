@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · GymBook{% endblock %}
+{% block body %}
+<h1>Today at a glance</h1>
+<p class="sub">{{ day }} · live numbers straight from SQL views and aggregates</p>
+
+<div class="kpis">
+  <div class="kpi"><div class="n">{{ kpi.sessions_today }}</div><div class="l">sessions today</div></div>
+  <div class="kpi"><div class="n">{{ kpi.booked_today }}</div><div class="l">confirmed bookings</div></div>
+  <div class="kpi"><div class="n">{{ util }}%</div><div class="l">seat utilisation</div></div>
+  <div class="kpi"><div class="n">{{ kpi.waiting_total }}</div><div class="l">members on waitlists</div></div>
+</div>
+
+{% if pending %}
+<div class="panel" style="margin-bottom:18px;border-color:#fde68a">
+  <div class="hd"><h3>Pending class requests</h3>
+    <span class="small">{{ pending|length }} waiting for approval</span></div>
+  <table>
+    <thead><tr><th>Requested</th><th>Coach</th><th>Class</th><th>Room</th>
+               <th>When</th><th>Seats</th><th style="width:34%">Decision</th></tr></thead>
+    <tbody>
+    {% for r in pending %}
+      <tr>
+        <td class="small">{{ r.requested_at }}</td>
+        <td>{{ r.coach }}</td>
+        <td>{{ r.type_name }}</td>
+        <td>{{ r.room_name }}</td>
+        <td>{{ r.session_date }} {{ r.start_time }}–{{ r.end_time }}</td>
+        <td>{{ r.capacity }}</td>
+        <td>
+          <form method="post" action="/approve/{{ r.session_id }}" style="display:inline">
+            <button class="btn primary small" type="submit">Approve</button>
+          </form>
+          <form method="post" action="/reject/{{ r.session_id }}"
+                style="display:inline;margin-left:6px">
+            <input type="text" name="review_note" placeholder="reason" size="12">
+            <button class="btn small" type="submit">Reject</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="grid2">
+  <div class="panel">
+    <div class="hd">
+      <h3>Today's sessions</h3>
+      <form method="post" action="/reset"
+            onsubmit="return confirm('Reset all demo data to the initial state?');">
+        <button class="btn small" type="submit">Reset demo data</button>
+      </form>
+    </div>
+    <table>
+      <thead><tr><th>Time</th><th>Class</th><th>Coach</th><th>Room</th><th>Seats</th><th></th></tr></thead>
+      <tbody>
+      {% for s in sessions %}
+        <tr>
+          <td>{{ s.start_time }}–{{ s.end_time }}</td>
+          <td><strong>{{ s.type_name }}</strong></td>
+          <td>{{ s.coach }}</td>
+          <td>{{ s.room_name }}</td>
+          <td>
+            <span class="bar {{ 'full' if s.seats_left == 0 }}"><i style="width:{{ (100 * s.booked / s.capacity)|round(0) }}%"></i></span>
+            {{ s.booked }}/{{ s.capacity }}
+          </td>
+          <td>
+            {% if s.seats_left == 0 %}<span class="tag bad">full</span>
+            {% else %}<span class="tag ok">{{ s.seats_left }} left</span>{% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="empty">No sessions scheduled today.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div>
+    <div class="panel">
+      <div class="hd"><h3>Next 7 days</h3></div>
+      <table>
+        <thead><tr><th>Date</th><th>Sessions</th></tr></thead>
+        <tbody>
+        {% for d in week %}
+          <tr><td><a href="/timetable?day={{ loop.index0 }}">{{ d.day }}</a></td>
+              <td>{{ d.sessions }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<h2>Design notes</h2>
+<div class="panel">
+  <table>
+    <tbody>
+      <tr><td style="width:220px"><strong>Never oversold</strong></td>
+          <td class="small">`trg_booking_no_oversell` counts confirmed bookings inside the
+          same transaction; the client cannot bypass it.</td></tr>
+      <tr><td><strong>Valid membership only</strong></td>
+          <td class="small">`trg_booking_card_valid` compares the session date with the card's
+          [start_date, end_date] interval.</td></tr>
+      <tr><td><strong>Seats left is derived</strong></td>
+          <td class="small">Computed by `v_session_availability`, never stored, so it can never
+          drift out of sync.</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

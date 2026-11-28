@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ c.full_name }} · GymBook{% endblock %}
+{% block body %}
+<h1>{{ c.full_name }}</h1>
+<p class="sub">{{ c.email }} · hired {{ c.hire_date }}</p>
+<h2>Upcoming timetable</h2>
+<p class="small" style="margin-bottom:8px">Need a new class on the schedule? <a href="/request">Request one</a> — a manager approves it before it appears here.</p>
+<div class="panel">
+  <table>
+    <thead><tr><th>Date</th><th>Time</th><th>Class</th><th>Room</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr><td>{{ r.session_date }}</td><td>{{ r.start_time }}–{{ r.end_time }}</td>
+          <td>{{ r.type_name }}</td><td>{{ r.room_name }}</td></tr>
+    {% else %}
+      <tr><td colspan="4" class="empty">No upcoming sessions.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

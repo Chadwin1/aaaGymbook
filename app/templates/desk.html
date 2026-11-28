@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Front desk · GymBook{% endblock %}
+{% block body %}
+<h1>Front desk</h1>
+<p class="sub">Check-in for {{ day }} · the trigger rejects a check-in that has no live booking
+  or falls on the wrong date</p>
+
+<form method="get" action="/desk" class="row" style="margin-bottom:16px">
+  <input type="date" name="day" value="{{ day }}">
+  <button class="btn" type="submit">Go</button>
+</form>
+
+<div class="panel">
+  <table>
+    <thead><tr><th>Time</th><th>Member</th><th>Class</th><th>Room</th>
+               <th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.start_time }}</td>
+        <td>{{ r.full_name }}</td>
+        <td>{{ r.type_name }}</td>
+        <td>{{ r.room_name }}</td>
+        <td>
+          {% if r.checked_in %}<span class="tag ok">checked in</span>
+          {% elif r.status == 'no_show' %}<span class="tag bad">no-show</span>
+          {% elif r.status == 'booked' %}<span class="tag warn">expected</span>
+          {% else %}<span class="tag mute">{{ r.status }}</span>{% endif %}
+        </td>
+        <td>
+          {% if not r.checked_in and r.status == 'booked' %}
+          <form method="post" action="/checkin" style="display:inline">
+            <input type="hidden" name="booking_id" value="{{ r.booking_id }}">
+            <input type="hidden" name="day" value="{{ day }}">
+            <input type="hidden" name="turnstile_id" value="1">
+            <button class="btn primary small" type="submit">Check in</button>
+          </form>
+          {% if r.can_noshow %}
+          <form method="post" action="/noshow" style="display:inline">
+            <input type="hidden" name="booking_id" value="{{ r.booking_id }}">
+            <input type="hidden" name="day" value="{{ day }}">
+            <button class="btn small" type="submit">No-show</button>
+          </form>
+          {% endif %}
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="empty">No bookings for this day.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

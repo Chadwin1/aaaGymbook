@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}GymBook{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="wrap topbar">
+    <div class="logo">Gym<span>Book</span></div>
+    {% if user_name %}
+    <nav>
+      {% set p = request.path %}
+      {% for label, href in nav_items %}
+        <a href="{{ href }}"
+           class="{{ 'on' if p == href or (href != '/' and p.startswith(href ~ '/')) }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+    {% else %}
+    <nav></nav>
+    {% endif %}
+    {% if user_name %}
+    <span class="rolebar">
+      <span class="small">{{ user_name }}</span>
+      <a class="pill" href="/logout">Log out</a>
+    </span>
+    {% endif %}
+  </div>
+</header>
+<main class="wrap">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block body %}{% endblock %}
+</main>
+<footer>GymBook · gym membership &amp; class-booking database · SQLite + Flask</footer>
+</body>
+</html>
